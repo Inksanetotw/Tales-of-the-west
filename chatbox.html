@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Le Saloon — Chatbox</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Rye&display=swap" rel="stylesheet">
+
+<!-- REMPLACE PAR TON URL DE CHATBOX (ex: cbox.ws, shoutbox, etc.) -->
+<!-- Si tu utilises cbox.ws, colle leur script ici -->
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #1a0e04;
+    --bg2:       #1e1006;
+    --bg3:       #2a1608;
+    --gold:      #c8a060;
+    --gold-dark: #8b4513;
+    --gold-dim:  #a06030;
+    --text:      #2a1806;
+    --text-light:#c8a060;
+    --text-muted:#a07040;
+    --beige1:    rgba(237,224,196,0.88);
+    --beige2:    rgba(215,195,160,0.90);
+    --border:    rgba(180,120,40,0.25);
+    --border2:   rgba(100,60,10,0.4);
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    color: var(--text-light);
+    overflow: hidden;
+  }
+
+  /* ── WRAPPER ── */
+  .chatbox {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    border: 2px solid var(--gold-dim);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* ── HEADER ── */
+  .cb-header {
+    background: var(--gold);
+    padding: 7px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 2px solid var(--border2);
+    flex-shrink: 0;
+  }
+  .cb-title {
+    font-family: 'Rye', serif;
+    font-size: 14px;
+    color: var(--text);
+    letter-spacing: 1px;
+    flex: 1;
+  }
+  .cb-header a {
+    color: var(--text);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    opacity: .7;
+    font-weight: 700;
+    transition: opacity .2s;
+  }
+  .cb-header a:hover { opacity: 1; }
+
+  /* ── MEMBRES ── */
+  .cb-members {
+    background: var(--bg2);
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    min-height: 34px;
+  }
+  .cb-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cb-group-label {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #7a4520;
+    font-weight: 700;
+  }
+  .cb-member {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-light);
+  }
+  .cb-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .cb-dot.on  { background: #7db87d; }
+  .cb-dot.off { background: #6b3810; }
+
+  /* ── MESSAGES ── */
+  .cb-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background-image: url('https://2img.net/image.noelshack.com/fichiers/2026/17/5/1777019799-paper.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: local;
+  }
+
+  .cb-msg {
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    animation: fadein .3s ease;
+  }
+  .cb-row1 { background: var(--beige1); }
+  .cb-row2 { background: var(--beige2); }
+
+  .cb-msg strong {
+    color: var(--gold-dark);
+    font-weight: 700;
+  }
+  .cb-msg .time {
+    color: var(--text-muted);
+    font-size: 10px;
+    float: right;
+    margin-left: 8px;
+    margin-top: 3px;
+  }
+  .cb-sys {
+    font-size: 11px;
+    color: #8b5e2a;
+    font-style: italic;
+    padding: 3px 10px;
+    background: rgba(200,160,80,0.22);
+    border-radius: 4px;
+    border-left: 2px solid var(--gold-dim);
+    animation: fadein .3s ease;
+  }
+
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── FOOTER ── */
+  .cb-footer {
+    background: var(--gold);
+    border-top: 2px solid var(--border2);
+    padding: 7px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .cb-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .cb-btn {
+    background: #b8904a;
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 700;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    flex-shrink: 0;
+    transition: background .15s, color .15s;
+    user-select: none;
+  }
+  .cb-btn:hover { background: var(--gold-dark); color: #faf2e0; }
+  .cb-sep { width: 1px; height: 16px; background: var(--border2); margin: 0 2px; }
+
+  .cb-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cb-input {
+    flex: 1;
+    background: #faf2e0;
+    border: 1px solid rgba(140,90,40,0.4);
+    border-radius: 20px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'Nunito', sans-serif;
+    padding: 5px 16px;
+    outline: none;
+    height: 30px;
+    transition: border-color .2s;
+  }
+  .cb-input::placeholder { color: #b09060; }
+  .cb-input:focus { border-color: var(--gold-dim); }
+
+  .cb-send {
+    background: var(--gold-dark);
+    border: none;
+    border-radius: 20px;
+    color: #faf2e0;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    padding: 0 18px;
+    height: 30px;
+    cursor: pointer;
+    letter-spacing: .5px;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .cb-send:hover { background: #a05520; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+  /* ── ZONE SHOUTBOX EXTERNE ── */
+  /* Si tu utilises un service externe (cbox, shoutbox...),
+     colle leur iframe ici à la place de .cb-messages */
+  .cb-external {
+    flex: 1;
+    border: none;
+    background: transparent;
+  }
+</style>
+</head>
+<body>
+
+<div class="chatbox">
+
+  <!-- HEADER -->
+  <div class="cb-header">
+    <span class="cb-title">Le Saloon</span>
+    <a href="#" target="_parent">Accueil</a>
+    <a href="#" target="_parent">Profil</a>
+    <a href="#" target="_parent">Règles</a>
+  </div>
+
+  <!-- MEMBRES (statique pour l'instant — à connecter à ton système) -->
+  <div class="cb-members" id="cb-members">
+    <div class="cb-group">
+      <span class="cb-group-label">En ligne</span>
+      <div class="cb-member"><span class="cb-dot on"></span>Le Gouverneur</div>
+      <div class="cb-member"><span class="cb-dot on"></span>Owen Cooper</div>
+    </div>
+    <div class="cb-group">
+      <span class="cb-group-label">Absents</span>
+      <div class="cb-member"><span class="cb-dot off"></span>Victoria S.</div>
+      <div class="cb-member"><span class="cb-dot off"></span>Sheriff Bill</div>
+    </div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="cb-messages" id="cb-messages">
+    <div class="cb-sys">Le Gouverneur a rejoint le chat — 10:13</div>
+    <div class="cb-msg cb-row1">
+      <strong>@ Le Gouverneur</strong> : Quelqu'un a vu le hors-la-loi ce matin ?
+      <span class="time">[10:13]</span>
+    </div>
+    <div class="cb-msg cb-row2">
+      <strong>Owen Cooper</strong> : Il a pris la direction du canyon.
+      <span class="time">[10:14]</span>
+    </div>
+    <div class="cb-sys">Victoria Stanford a rejoint le chat — 10:15</div>
+    <div class="cb-msg cb-row1">
+      <strong>Victoria S.</strong> : Je selle mon cheval, on part dans dix minutes.
+      <span class="time">[10:15]</span>
+    </div>
+    <div class="cb-msg cb-row2">
+      <strong>@ Le Gouverneur</strong> : Rendez-vous au canyon du diable.
+      <span class="time">[10:16]</span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="cb-footer">
+    <div class="cb-toolbar">
+      <div class="cb-btn" onclick="wrap('b')"><b>B</b></div>
+      <div class="cb-btn" onclick="wrap('i')" style="font-style:italic">I</div>
+      <div class="cb-btn" onclick="wrap('u')" style="text-decoration:underline">U</div>
+      <div class="cb-sep"></div>
+      <div class="cb-btn" onclick="wrap('s')">S</div>
+      <div class="cb-btn" title="Couleur">A</div>
+      <div class="cb-sep"></div>
+      <div class="cb-btn" title="Emoji">:)</div>
+      <div class="cb-btn" onclick="insertAt('@')" title="Mention">@</div>
+    </div>
+    <div class="cb-input-row">
+      <input class="cb-input" type="text" id="cb-input" placeholder="Écrire un message au saloon…" maxlength="300"/>
+      <button class="cb-send" onclick="sendMsg()">Envoyer</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var input = document.getElementById('cb-input');
+  var msgs  = document.getElementById('cb-messages');
+  var count = 0;
+
+  function getTime() {
+    var d = new Date();
+    return '[' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ']';
+  }
+
+  function sendMsg() {
+    var val = input.value.trim();
+    if (!val) return;
+    count++;
+    var div = document.createElement('div');
+    div.className = 'cb-msg ' + (count % 2 === 0 ? 'cb-row2' : 'cb-row1');
+    div.innerHTML = '<strong>Moi</strong> : ' + escHtml(val) + '<span class="time">' + getTime() + '</span>';
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    input.value = '';
+  }
+
+  function escHtml(t) {
+    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function wrap(tag) {
+    var s = input.selectionStart, e = input.selectionEnd;
+    var v = input.value;
+    var sel = v.substring(s, e) || 'texte';
+    input.value = v.substring(0, s) + '[' + tag + ']' + sel + '[/' + tag + ']' + v.substring(e);
+    input.focus();
+  }
+
+  function insertAt(char) {
+    var s = input.selectionStart;
+    var v = input.value;
+    input.value = v.substring(0, s) + char + v.substring(s);
+    input.setSelectionRange(s + 1, s + 1);
+    input.focus();
+  }
+
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') sendMsg();
+  });
+
+  msgs.scrollTop = msgs.scrollHeight;
+</script>
+
+</body>
+</html>
